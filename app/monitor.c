@@ -6,7 +6,7 @@
 
 int main(int argc, char **argv)
 {
-	const char *path = argc > 1 ? argv[1] : "/dev/mpu6050";
+	const char *path = argc > 1 ? argv[1] : "/dev/i2c-1";
 	double w[WIN];
 	int n = 0, idx = 0, count = 0;
 
