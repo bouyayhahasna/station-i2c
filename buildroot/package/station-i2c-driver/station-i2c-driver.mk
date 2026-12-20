@@ -13,6 +13,8 @@ endef
 define STATION_I2C_DRIVER_INSTALL_TARGET_CMDS
 mkdir -p $(TARGET_DIR)/root
 install -m 0644 $(@D)/station_i2c_driver.ko $(TARGET_DIR)/root/
+install -m 0644 $(@D)/i2c_security_driver.ko $(TARGET_DIR)/root/
+install -m 0644 $(@D)/i2c_stats_driver.ko $(TARGET_DIR)/root/
 endef
 
 $(eval $(kernel-module))
