@@ -1,0 +1,5 @@
+#!/bin/sh
+modprobe i2c-dev
+modprobe i2c-bcm2835
+sleep 2
+/radar_final3 > /dev/tty1 2>/tmp/dashboard.log &
