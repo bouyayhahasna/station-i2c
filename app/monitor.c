@@ -1,49 +1,50 @@
 #include <stdio.h>
-#include <math.h>
+#include <stdlib.h>
+#include <stdint.h>
 #include <unistd.h>
+#include <fcntl.h>
+#include <sys/ioctl.h>
+#include <linux/i2c-dev.h>
 
-#define WIN 32
+#define I2C_BUS  "/dev/i2c-1"
+#define I2C_ADDR 0x08
 
-int main(int argc, char **argv)
+int main(void)
 {
-	const char *path = argc > 1 ? argv[1] : "/dev/i2c-1";
-	double w[WIN];
-	int n = 0, idx = 0, count = 0;
+    int fd = open(I2C_BUS, O_RDWR);
+    if (fd < 0) {
+        perror("open I2C");
+        return 1;
+    }
 
-	for (;;) {
-		int x, y, z;
-		FILE *f = fopen(path, "r");
+    if (ioctl(fd, I2C_SLAVE, I2C_ADDR) < 0) {
+        perror("ioctl I2C_SLAVE");
+        close(fd);
+        return 1;
+    }
 
-		if (!f) {
-			perror(path);
-			return 1;
-		}
-		if (fscanf(f, "%d %d %d", &x, &y, &z) == 3) {
-			double m = sqrt((double)x * x + (double)y * y + (double)z * z);
+    printf("Station I2C - lecture Arduino 0x08\n");
 
-			if (n == WIN) {
-				double s = 0, q = 0, mean, sd;
-				int i;
+    while (1) {
+        uint8_t buf[3];
+        if (read(fd, buf, 3) == 3) {
+            int detected = buf[0];
+            int angle    = buf[1];
+            int distance = buf[2];
 
-				for (i = 0; i < WIN; i++)
-					s += w[i];
-				mean = s / WIN;
-				for (i = 0; i < WIN; i++)
-					q += (w[i] - mean) * (w[i] - mean);
-				sd = sqrt(q / WIN);
-				if (fabs(m - mean) > 3.0 * fmax(sd, 100.0))
-					printf("ALERTE: |a|=%.0f (moy=%.0f, sd=%.0f)\n",
-					       m, mean, sd);
-				else if (count % 10 == 0)
-					printf("ok: |a|=%.0f\n", m);
-			}
-			w[idx] = m;
-			idx = (idx + 1) % WIN;
-			if (n < WIN)
-				n++;
-			count++;
-		}
-		fclose(f);
-		usleep(100000);
-	}
+            printf("ETAT=%d  ANGLE=%d°  DISTANCE=%d cm  ",
+                   detected, angle, distance);
+
+            if (detected)
+                printf("ALERTE : Careful, someone is there!\n");
+            else
+                printf("OK : zone degagee\n");
+        } else {
+            perror("read I2C");
+        }
+        usleep(200000);
+    }
+
+    close(fd);
+    return 0;
 }
