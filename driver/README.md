@@ -1,20 +1,28 @@
 # Driver I2C
 
-Ce dossier contient uniquement les modules I2C generiques (i2c-dev, i2c-bcm2835) et un exemple de module noyau.
-
 Le projet utilise le bus I2C du Raspberry Pi 4 avec les modules noyau generiques :
 
 - i2c-dev : expose /dev/i2c-1
 - i2c-bcm2835 : controleur I2C du Broadcom
 
-Ces modules sont charges au demarrage par /etc/init.d/S99dashboard.
+Chargement au demarrage par /etc/init.d/S99station (overlay Buildroot).
 
-Le maitre I2C est le Raspberry Pi 4. L'esclave est l'Arduino 1 a l'adresse 0x08.
+## Preuves sur le Pi
+modprobe i2c-dev
+modprobe i2c-bcm2835
+lsmod
+ls /dev/i2c*
+i2cdetect -y 1
+i2cget -y 1 0x08 0x00 w
 
-L'Arduino 1 envoie 3 octets :
+Resultat attendu :
+- i2c_dev et i2c_bcm2835 dans lsmod
+- /dev/i2c-1 present
+- adresse 08 dans i2cdetect -y 1
 
-1. etat de detection (0 ou 1)
-2. angle du servo (0 a 180)
-3. distance ultrason en cm (0 a 255)
+## Role du dossier driver/
+- README.md : documentation
+- hello_mod.c : module noyau exemple ARM64 (pas utilise pour I2C)
 
-Le dashboard Linux lit ces octets via /dev/i2c-1 et affiche les resultats en temps reel.
+Code applicatif I2C : app/dashboard.sh
+Code esclave I2C : arduino/arduino1_ultrason_buzzer_i2c.ino (adresse 0x08)
