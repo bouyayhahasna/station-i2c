@@ -1,0 +1,6 @@
+config BR2_PACKAGE_STATION_I2C_DRIVER
+bool "station_i2c kernel driver"
+depends on BR2_LINUX_KERNEL
+help
+  Kernel I2C driver for the Arduino station (address 0x08).
+  Exposes /dev/station_i2c with detected, angle, distance.

@@ -1,5 +1,6 @@
 #!/bin/sh
 modprobe i2c-dev
 modprobe i2c-bcm2835
+insmod /root/station_i2c_driver.ko
 sleep 2
 /radar_final3 > /dev/tty1 2>/tmp/dashboard.log &
