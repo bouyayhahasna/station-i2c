@@ -6,5 +6,8 @@ insmod /root/i2c_security_driver.ko
 insmod /root/i2c_stats_driver.ko
 insmod /root/i2c_watchdog_driver.ko
 insmod /root/i2c_power_driver.ko
+insmod /root/i2c_health_driver.ko
+insmod /root/i2c_retry_driver.ko
+insmod /root/i2c_recovery_driver.ko
 sleep 2
 /radar_final3 > /dev/tty1 2>/tmp/dashboard.log &
